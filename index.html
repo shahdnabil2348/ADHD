@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroSpark · Game Progress Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#0b0620; --bg1:#1a0d44; --bg2:#33176b;
+  --lav:#b79cff; --pink:#ff9ad5; --gold:#ffd54a; --teal:#5ee0d0; --blue:#7aa8ff; --bad:#ff7b8a;
+  --glass:rgba(255,255,255,.075); --edge:rgba(255,255,255,.18); --muted:#cdbff5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;color:#fff;min-height:100vh;overflow-x:hidden;background:#1a0d44}
+h1,h2,h3,.fred{font-family:'Fredoka',sans-serif}
+.hidden{display:none!important}
+code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px;font-size:12px}
+/* space layer */
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(1200px 700px at 80% -10%,#4b1f94 0,transparent 60%),radial-gradient(900px 600px at -10% 110%,#7a2a8a 0,transparent 55%),linear-gradient(160deg,var(--bg0),var(--bg1) 50%,var(--bg2))}
+.st{position:absolute;color:var(--gold);animation:tw 3.5s ease-in-out infinite}
+.st.l{color:var(--lav)} .st.p{color:var(--pink)} .st.w{color:#fff}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(25deg)}}
+.shoot{position:absolute;width:140px;height:2px;background:linear-gradient(90deg,#fff,transparent);opacity:0;transform:rotate(30deg);animation:shoot 7s linear infinite}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(30deg)}3%{opacity:1}12%{opacity:0;transform:translate(420px,240px) rotate(30deg)}100%{opacity:0}}
+.ribbon{position:absolute;width:520px;height:520px;border-radius:50%;opacity:.55;animation:swirl 26s linear infinite}
+.r1{left:-260px;bottom:-260px;background:conic-gradient(from 0deg,#6a3cff,#ff7ec8,#ffd54a,#5ee0d0,#6a3cff)}
+.r2{right:-300px;top:-300px;background:conic-gradient(from 90deg,#ff7ec8,#7aa8ff,#b79cff,#ffd54a,#ff7ec8);animation-duration:34s;animation-direction:reverse}
+@keyframes swirl{to{transform:rotate(360deg)}}
+.ribbon::after{content:"";position:absolute;inset:55px;border-radius:50%;background:linear-gradient(160deg,var(--bg1),var(--bg2))}
+main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:22px 18px 80px}
+/* buttons */
+.btn{font-family:'Fredoka';font-weight:600;font-size:16px;border:0;border-radius:16px;padding:11px 20px;cursor:pointer;color:#2b1561;background:linear-gradient(135deg,#ffe27a,var(--gold));box-shadow:0 5px 0 #c19a1b;transition:.15s}
+.btn:hover{transform:translateY(-2px)} .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c19a1b}
+.btn.ghost{background:var(--glass);color:#fff;border:1px solid var(--edge);box-shadow:none}
+.btn.teal{background:linear-gradient(135deg,#8ff3e6,var(--teal));box-shadow:0 5px 0 #2fa89a}
+.btn:disabled{opacity:.6;cursor:wait}
+.glass{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:26px;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+/* landing */
+#landing{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px}
+.wordmark{position:relative;font-size:clamp(54px,11vw,110px);font-weight:700;line-height:1;letter-spacing:-1px}
+.wordmark .n{background:linear-gradient(180deg,#d9c8ff,#9a77ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wordmark .s{background:linear-gradient(180deg,#fff0a8,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;animation:wob 4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg) translateY(-4px)}}
+.orbit{position:absolute;left:50%;top:50%;width:112%;height:46%;border:3px solid rgba(94,224,208,.7);border-radius:50%;transform:translate(-50%,-62%) rotate(-12deg);pointer-events:none}
+.orbit i{position:absolute;left:8%;top:50%;font-style:normal;font-size:20px;animation:orb 7s linear infinite}
+@keyframes orb{to{transform:rotate(360deg)}}
+.tagline{color:var(--muted);font-size:19px;max-width:560px}
+.bigstar{font-size:70px;color:var(--gold);animation:spin 9s linear infinite;filter:drop-shadow(0 0 18px rgba(255,213,74,.8))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.roles{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.role{width:270px;padding:30px 22px;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.role::before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 70%,rgba(255,213,74,.35));animation:spin 6s linear infinite;opacity:0;transition:.3s}
+.role:hover::before{opacity:1} .role>*{position:relative}
+.role:hover{transform:translateY(-10px) scale(1.04);border-color:var(--gold)}
+.role .ico{font-size:60px;display:block;margin-bottom:6px;animation:bob 3s ease-in-out infinite}
+.role:nth-child(2) .ico{animation-delay:-1.4s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(5deg)}}
+.role h3{font-size:25px;margin-bottom:6px} .role p{color:var(--muted);font-size:15px}
+.pill{display:inline-block;margin-top:12px;padding:4px 14px;border-radius:99px;font-size:13px;font-weight:800;background:rgba(255,255,255,.14)}
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand .bigstar{font-size:44px}
+.brand h2{font-size:27px}
+.sub{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--muted);font-weight:700}
+.badge{padding:5px 13px;border-radius:99px;font-weight:800;font-size:13px}
+.badge.doc{background:var(--lav);color:#241056} .badge.par{background:var(--teal);color:#053f38}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--teal);display:inline-block;animation:pulse 1.6s infinite;margin-right:6px}
+.dot.off{background:var(--gold);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(94,224,208,.8)}100%{box-shadow:0 0 0 12px rgba(94,224,208,0)}}
+.seg{display:inline-flex;background:var(--glass);border:1px solid var(--edge);border-radius:99px;padding:4px}
+.seg button{font-family:'Fredoka';font-size:15px;border:0;background:transparent;color:#fff;padding:7px 16px;border-radius:99px;cursor:pointer;transition:.2s}
+.seg button.on{background:var(--gold);color:#2b1561}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:22px}
+.kpi{padding:20px;position:relative;overflow:hidden;animation:pop .6s both}
+.kpi:nth-child(2){animation-delay:.07s}.kpi:nth-child(3){animation-delay:.14s}.kpi:nth-child(4){animation-delay:.21s}
+@keyframes pop{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
+.kpi .e{font-size:28px} .kpi .v{font-family:'Fredoka';font-size:40px;font-weight:700;line-height:1.1}
+.kpi .l{color:var(--muted);font-weight:700;font-size:14px}
+.kpi::after{content:"";position:absolute;right:-28px;top:-28px;width:100px;height:100px;border-radius:50%;background:var(--c);opacity:.22}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--pink));transition:1.2s cubic-bezier(.2,.8,.2,1)}
+.bar i.full{background:linear-gradient(90deg,var(--gold),var(--bad))}
+/* sections */
+.sec{margin-top:28px} .sec>h2{font-size:26px;margin-bottom:6px}
+.sec>.hint{color:var(--muted);font-size:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:18px;margin-top:12px}
+.grid.sm{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.insight{padding:16px 20px;display:flex;gap:14px;align-items:center;margin-bottom:12px;animation:pop .6s both}
+.insight .e{font-size:34px;animation:bob 3.4s infinite;flex:none}
+.game{padding:20px;animation:pop .6s both;transition:.3s}
+.game:hover{transform:translateY(-4px)}
+.game.flash{animation:flash 1.6s}
+@keyframes flash{0%,100%{box-shadow:0 16px 40px rgba(0,0,0,.3)}30%{box-shadow:0 0 0 4px var(--gold),0 0 40px rgba(255,213,74,.6)}}
+.gh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.gh h3{font-size:21px}
+.lvl{display:flex;gap:2px} .lvl span{font-size:18px;filter:grayscale(1) opacity(.3)} .lvl span.on{filter:none;animation:tw2 2.4s ease-in-out infinite}
+@keyframes tw2{50%{transform:scale(1.25) rotate(14deg)}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}
+.chip{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12)}
+.chip.up{background:rgba(94,224,208,.25);color:var(--teal)} .chip.man{background:rgba(255,154,213,.25);color:var(--pink)} .chip.keep{background:rgba(183,156,255,.25);color:var(--lav)}
+.stats{display:flex;align-items:center;gap:16px}
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+.ring{--p:0;width:98px;height:98px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--col) calc(var(--p)*1%),rgba(255,255,255,.14) 0);transition:--p 1s}
+.ring div{width:76px;height:76px;border-radius:50%;background:#1d0f4b;display:grid;place-items:center;font-family:'Fredoka';font-weight:700;font-size:21px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+.mini div{background:rgba(255,255,255,.08);border-radius:14px;padding:7px 10px}
+.mini b{display:block;font-family:'Fredoka';font-size:19px} .mini small{color:var(--muted);font-weight:700;font-size:12px}
+.spark{width:100%;height:64px;margin-top:12px}
+.metric{color:var(--muted);font-size:12px;margin-top:8px}
+.rounds{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto;padding-right:4px}
+.round{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;font-size:13px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.06)}
+.round b{font-family:'Fredoka';font-size:16px}
+.round .m{color:var(--muted)}
+.tag{font-weight:800;padding:2px 10px;border-radius:99px;font-size:12px;white-space:nowrap}
+.tag.ok{background:rgba(94,224,208,.25);color:var(--teal)} .tag.hi{background:rgba(255,213,74,.25);color:var(--gold)} .tag.lo{background:rgba(255,123,138,.25);color:#ffb3bd} .tag.pend{background:rgba(255,255,255,.14);color:var(--muted)}
+/* doctor */
+.panel{padding:24px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.row label{font-weight:800;min-width:160px}
+select{font-family:'Nunito';font-weight:700;font-size:16px;padding:10px 14px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.12);color:#fff;min-width:200px}
+select option{color:#222}
+input[type=range]{accent-color:var(--gold);width:260px}
+.lv{display:flex;gap:8px}
+.lv button{font-family:'Fredoka';font-size:20px;width:54px;height:54px;border-radius:16px;border:1px solid var(--edge);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;transition:.2s}
+.lv button.on{background:var(--gold);color:#2b1561;transform:scale(1.12) rotate(-4deg)}
+.note{color:var(--muted);font-size:13px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140px);padding:14px 22px;border-radius:18px;background:#fff;color:#2b1561;font-weight:800;z-index:20;transition:.45s cubic-bezier(.2,1.4,.4,1);box-shadow:0 12px 30px rgba(0,0,0,.4);max-width:92vw}
+.toast.show{transform:translate(-50%,0)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.fall{position:fixed;top:-30px;z-index:30;font-size:24px;pointer-events:none;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes grow{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.hist{display:flex;align-items:flex-end;gap:14px;height:175px;overflow-x:auto;padding-bottom:4px}
+.hist>div{flex:1;min-width:70px;text-align:center}
+.hist .col{margin:4px auto;width:46px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,var(--gold),var(--pink));animation:grow 1s both}
+.authwrap{min-height:90vh;display:grid;place-items:center}
+.authcard{width:min(420px,94vw);padding:30px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.authcard form{display:flex;flex-direction:column;gap:12px;width:100%}
+.authcard input{font-family:'Nunito';font-weight:700;font-size:16px;padding:13px 16px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.12);color:#fff;width:100%;outline:none}
+.authcard input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,213,74,.25)}
+.authcard input::placeholder{color:#b9aee6}
+.err{color:#ffb3bd;font-weight:800;font-size:14px;min-height:20px}
+/* charts */
+.chart{padding:18px;min-width:0}
+.chart h3{font-size:18px;margin-bottom:4px}
+.chart .note{margin:0 0 10px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text{fill:var(--muted);font:700 11px 'Nunito',sans-serif}
+.hbar{display:grid;grid-template-columns:110px 1fr 62px;gap:10px;align-items:center;padding:6px 0;font-size:13px;font-weight:800}
+.hbar .t{height:14px;background:rgba(255,255,255,.08);border-radius:0 4px 4px 0}
+.hbar .t i{display:block;height:100%;border-radius:0 4px 4px 0}
+.hbar b{text-align:right}
+.sub-h{font-size:20px;margin-top:20px}
+#tip{position:fixed;z-index:40;pointer-events:none;background:#fff;color:#2b1561;font-weight:800;font-size:12px;padding:7px 10px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.4);white-space:pre-line;display:none}
+.alert{padding:16px 20px;margin-bottom:16px;border-color:var(--bad);overflow-wrap:anywhere}
+.alert b{color:#ffb3bd}
+</style>
+</head>
+<body>
+<div id="space"><div class="ribbon r1"></div><div class="ribbon r2"></div></div>
+
+<main>
+  <section id="landing">
+    <div class="bigstar">★</div>
+    <h1 class="wordmark"><span class="n">Neuro</span><span class="s">Spark</span><span class="orbit"><i>✦</i></span></h1>
+    <p class="tagline">Every round is a step forward. Choose how you'd like to continue.</p>
+    <div class="roles">
+      <div class="role glass" onclick="enterApp('doctor')">
+        <span class="ico">🩺</span><h3>I'm a Doctor</h3>
+        <p>Review every round, see the AI's decisions, and set levels & daily play time.</p>
+        <span class="pill">Full access ✏️</span>
+      </div>
+      <div class="role glass" onclick="enterApp('parent')">
+        <span class="ico">👨‍👩‍👧</span><h3>I'm a Parent</h3>
+        <p>Follow your child's progress and celebrate the wins together.</p>
+        <span class="pill">View only 👀</span>
+      </div>
+    </div>
+    <button class="btn ghost" type="button" onclick="csvFile.click()">📂 View charts from a saved CSV file</button>
+    <input type="file" id="csvFile" accept=".csv" class="hidden" onchange="openCSV(this)">
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="top">
+      <div class="brand">
+        <div class="bigstar">★</div>
+        <div>
+          <h2 id="welcome">Welcome</h2>
+          <div class="sub"><span class="badge" id="roleBadge"></span><span><i class="dot" id="dot"></i><span id="liveTxt">Connecting…</span></span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <div class="seg" id="range"><button data-r="today">Latest day</button><button data-r="all" class="on">All time</button></div>
+        <button class="btn ghost" id="csvBtn" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn ghost" onclick="leave()">↩ Back</button>
+      </div>
+    </div>
+
+    <div id="alert"></div>
+    <div class="kpis" id="kpis"></div>
+    <div id="insights"></div>
+    <div id="docSec"></div>
+    <div class="sec" id="aiSec"></div>
+    <div class="sec" id="chartSec"></div>
+    <div class="sec" id="histSec"></div>
+    <div class="sec"><h2>🎮 Games</h2><div class="grid" id="games"></div></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<div id="tip"></div>
+
+<script>
+/* ===== CONFIG ===== */
+const DB="https://adhd-a376e-default-rtdb.firebaseio.com", DEFAULT_PATIENT="Patient_001";
+let PATIENT=DEFAULT_PATIENT;
+const PICO=["Pony_Express","Pac_Man","Snake","Color_Pattern"], MAXLVL=3;
+const MEASURE={ // how "Accuracy" is computed on the device
+  pony_express:"Mail collected ÷ (mail + hits + missed mail)",
+  pac_man:"Dots eaten ÷ all dots in the maze",
+  snake:"Apples eaten ÷ 10 (target)",
+  color_pattern:"Correct presses ÷ total presses"
+};
+
+/* ===== starfield ===== */
+(function(){
+  const sp=document.getElementById('space'),cls=['','l','p','w'];
+  for(let i=0;i<46;i++){const s=document.createElement('div');s.className='st '+cls[i%4];s.textContent=i%3?'✦':'★';
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${7+Math.random()*17}px;animation-delay:${Math.random()*4}s;animation-duration:${2.5+Math.random()*3}s`;sp.appendChild(s)}
+  for(let i=0;i<3;i++){const s=document.createElement('div');s.className='shoot';s.style.cssText=`left:${Math.random()*50}%;top:${Math.random()*40}%;animation-delay:${i*2.7}s`;sp.appendChild(s)}
+})();
+
+/* ===== helpers ===== */
+let gen=0,role=null,raw=null,model=null,es=null,pollT=null,range='all',lastCount=null,debounce=null,busy=false;
+const $=id=>document.getElementById(id);
+const ICON={pony:'🐴',pac:'👻',snake:'🐍',pattern:'🎨'};
+const icon=n=>{n=n.toLowerCase();for(const k in ICON)if(n.includes(k))return ICON[k];return '🎮'};
+const pretty=s=>String(s).replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const validT=t=>t>0;
+const fmtT=t=>validT(t)?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const dayKey=t=>validT(t)?new Date(t).toISOString().slice(0,10):'unknown';
+const fmtDay=(k,o)=>k==='unknown'?'Unknown date':new Date(k+'T12:00:00Z').toLocaleDateString([], o||{month:'short',day:'numeric'});
+const isPico=id=>PICO.some(p=>p.toLowerCase()===String(id).toLowerCase());
+const tone=a=>a>=70?'ok':a>=40?'hi':'lo';
+
+/* ===== navigation ===== */
+function enterApp(r){
+  role=r;$('landing').classList.add('hidden');$('app').classList.remove('hidden');
+  gen++;raw=null;model=null;busy=false;
+  ['alert','kpis','insights','docSec','aiSec','chartSec','histSec','games'].forEach(i=>$(i).innerHTML='');
+  $('roleBadge').textContent=r==='doctor'?'🩺 Doctor · Full access':r==='file'?'📂 Saved file · Read only':'👨‍👩‍👧 Parent · View only';
+  $('roleBadge').className='badge '+(r==='parent'?'par':'doc');
+  $('welcome').textContent=r==='doctor'?'Welcome, Doctor ✨':r==='file'?'Saved data ✨':'Welcome, Parent ✨';
+  $('csvBtn').classList.toggle('hidden',r!=='doctor');
+  scrollTo({top:0,behavior:'smooth'});
+  lastCount=null;
+  if(r!=='file'){setLive(false,'Connecting…');load();startLive()}
+}
+function leave(){gen++;busy=false;stopLive();role=null;$('app').classList.add('hidden');$('landing').classList.remove('hidden')}
+/* ===== Firebase (REST) ===== */
+const dbUrl=path=>`${DB}/${path}.json`;
+async function dbReq(path,method,body){
+  const r=await fetch(dbUrl(path),{method,body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status===401||r.status===403?'permission denied':'error '+r.status);
+  return r.json().catch(()=>null)}
+
+document.querySelectorAll('#range button').forEach(b=>b.onclick=()=>{
+  range=b.dataset.r;document.querySelectorAll('#range button').forEach(x=>x.classList.toggle('on',x===b));render()});
+
+/* ===== realtime: Firebase streaming + polling fallback ===== */
+function startLive(){
+  stopLive();
+  try{
+    es=new EventSource(dbUrl(PATIENT+'/Game_Sessions'));
+    const kick=()=>{clearTimeout(debounce);debounce=setTimeout(load,700)};
+    es.addEventListener('put',kick);es.addEventListener('patch',kick);
+  }catch(e){}
+  pollT=setInterval(load,15000);
+}
+function stopLive(){if(es)es.close();es=null;clearInterval(pollT)}
+function setLive(ok,t){$('dot').className='dot'+(ok?'':' off');$('liveTxt').textContent=t}
+
+async function load(){
+  if(busy||role==='file'||!role)return;busy=true;
+  const my=gen,patient=PATIENT,errs=[];
+  try{
+    const next={...(raw||{})};
+    await Promise.all(['Game_Sessions','Settings','Current_Level'].map(async k=>{
+      try{
+        const r=await fetch(dbUrl(patient+'/'+k));
+        if(!r.ok)throw new Error(r.status===401||r.status===403?'permission denied (HTTP '+r.status+')':'HTTP '+r.status);
+        next[k]=await r.json();
+      }catch(e){errs.push({k,msg:e.message})}
+    }));
+    if(my!==gen)return;
+    raw=next;
+  }catch(e){if(my!==gen)return;raw=raw||{};errs.push({k:'connection',msg:e.message})}
+  busy=false;model=parse(raw);
+  const main=errs.find(e=>e.k==='Game_Sessions'||e.k==='connection');
+  if(errs.length)setLive(false,main?'Could not read the rounds':'Rounds loaded · some settings could not be read');
+  else setLive(true,'Live · updated '+new Date().toLocaleTimeString());
+  showAlert(errs,patient);render();
+}
+function showAlert(errs,patient){
+  let msg='';
+  if(errs.length)msg=`<b>Could not read from Firebase:</b><br>${errs.map(e=>`${esc(patient+'/'+e.k)} → ${esc(e.msg)}`).join('<br>')}<br>`+
+    (errs.some(e=>/permission/.test(e.msg))?'Publish the new Rules in Firebase Console → Realtime Database → Rules.':'Check the internet connection, then refresh the page.');
+  else if(!model.all.length)msg=`<b>Connected, but there are no rounds at ${esc(patient)}/Game_Sessions.</b><br>Open Firebase Console → Realtime Database → Data and check that the path exists.`;
+  $('alert').innerHTML=msg?`<div class="glass alert">⚠️ ${msg}</div>`:'';
+}
+
+/* ===== offline view of a saved CSV (read in this browser only, never uploaded) ===== */
+function csvRows(text){
+  const out=[];let row=[],f='',q=false;text=text.replace(/^﻿/,'');
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(f);f=''}
+    else if(c==='\n'){row.push(f.replace(/\r$/,''));out.push(row);row=[];f=''}
+    else f+=c}
+  if(f||row.length){row.push(f.replace(/\r$/,''));out.push(row)}
+  const head=(out.shift()||[]).map(s=>s.trim());
+  return out.map(r=>Object.fromEntries(head.map((k,i)=>[k,r[i]??''])));
+}
+async function openCSV(input){
+  const file=input.files[0];input.value='';if(!file)return;
+  const rows=csvRows(await file.text()).filter(r=>r.Round_ID&&r.Game_ID&&r.Patient_ID!=='Synthetic'&&!/^SYN_/.test(r.Round_ID)&&(!r.Patient_ID||r.Patient_ID===DEFAULT_PATIENT));
+  if(!rows.length){toast('⚠️ No real rounds found in this file');return}
+  const S={};
+  rows.forEach(r=>{const s=r.Session||'file';(S[s]=S[s]||{Rounds:{}}).Rounds[r.Round_ID]=
+    {...r,AI_Result:r.AI_Recommended_Level?{Recommended_Level:r.AI_Recommended_Level,Status:r.AI_Status}:null}});
+  enterApp('file');raw={Game_Sessions:S};model=parse(raw);
+  setLive(false,`${file.name} · ${model.all.length} real rounds (not live)`);render();
+}
+
+/* ===== parse the real structure =====
+   Game_Sessions/<Session>/Rounds/<id> {Game_ID,Accuracy,Response_Time,Missed,Variation,Current_Level,Duration_s,Timestamp,AI_Result{...}}
+   Current_Level/<Game>/Level  = what the device plays (written by the AI processor)
+   Settings/Manual_Level/<Game> = doctor override ; Settings/Daily_Limit_Minutes */
+function parse(p){
+  const games={},sess=p.Game_Sessions||{},set=p.Settings||{},cur=p.Current_Level||{};
+  const manual={};for(const k in (set.Manual_Level||{}))manual[k.toLowerCase()]=num(set.Manual_Level[k]);
+  const curLv={};for(const k in cur)curLv[k.toLowerCase()]=num(cur[k]&&cur[k].Level);
+  const ensure=gid=>games[gid.toLowerCase()]=games[gid.toLowerCase()]||{id:gid,name:pretty(gid),pico:isPico(gid),rounds:[]};
+  PICO.forEach(ensure);
+  for(const sid in sess){
+    const rs=(sess[sid]||{}).Rounds||{};
+    for(const id in rs){
+      const r=rs[id];if(!r||typeof r!=='object')continue;
+      const ai=(r.AI_Result&&typeof r.AI_Result==='object')?r.AI_Result:null;
+      const t=Date.parse(r.Timestamp)||Date.parse(ai&&ai.Processed_At)||0;
+      const gid=String(r.Game_ID||'');
+      if(!isPico(gid))continue; // only the four project games
+      ensure(gid).rounds.push({id,session:sid,acc:num(r.Accuracy),level:num(r.Current_Level)||1,missed:num(r.Missed),rt:num(r.Response_Time),
+        dur:num(r.Duration_s),vari:num(r.Variation),ts:t,gid:ensure(gid).id,
+        rec:ai?num(ai.Recommended_Level):0,model:ai?num(ai.Model_Level):0,method:ai?(ai.Method||''):'',status:ai?(ai.Status||'—'):role==='file'?'From file':'Pending'});
+    }
+  }
+  const all=[];
+  for(const k in games){const g=games[k];g.rounds.sort((a,b)=>a.ts-b.ts||a.id.localeCompare(b.id));g.rounds.forEach(r=>all.push(r));
+    const last=g.rounds[g.rounds.length-1];
+    g.manual=manual[k];g.level=g.manual||curLv[k]||(last?last.level:1);
+    const lastAI=[...g.rounds].reverse().find(r=>r.rec);g.rec=lastAI?lastAI.rec:0}
+  all.sort((a,b)=>a.ts-b.ts||a.id.localeCompare(b.id));
+  const days=[...new Set(all.map(r=>dayKey(r.ts)).filter(d=>d!=='unknown'))].sort();
+  return{games:Object.values(games),all,limit:num(set.Daily_Limit_Minutes),latestDay:days[days.length-1]||''};
+}
+
+/* ===== render ===== */
+function view(){
+  const f=r=>range==='all'||dayKey(r.ts)===model.latestDay;
+  return model.games.map(g=>({...g,rs:g.rounds.filter(f)})).filter(g=>g.rs.length);
+}
+function render(){
+  if(!model)return;
+  const G=view(),all=G.flatMap(g=>g.rs),m=model;
+  const mins=all.reduce((s,r)=>s+r.dur,0)/60;
+  const kp=[['🎯',avg(all.map(r=>r.acc)).toFixed(0)+'%','Average accuracy','var(--teal)'],
+    ['⚡',avg(all.map(r=>r.rt)).toFixed(1)+'s','Avg response time','var(--gold)'],
+    ['🎮',String(all.length),'Rounds played','var(--pink)'],
+    ['⏱️',mins.toFixed(1)+' min','Play time','var(--blue)']];
+  $('kpis').innerHTML=kp.map(k=>`<div class="kpi glass" style="--c:${k[3]}"><div class="e">${k[0]}</div><div class="v" data-n="${parseFloat(k[1])||0}" data-s="${esc(k[1].replace(/^[\d.]+/,''))}">0</div><div class="l">${k[2]}</div></div>`).join('');
+  document.querySelectorAll('.kpi .v').forEach(countUp);
+
+  renderInsights(G,all);renderControls();renderAI(G);renderCharts(G);renderHistory();renderGames(G);
+  // celebrate new rounds
+  const total=m.all.length,prev=lastCount;lastCount=total;
+  if(prev!==null&&total>prev){const last=m.all[m.all.length-1];
+    toast(`✨ New round: ${pretty(last.gid)} — ${last.acc}% accuracy`);stars();
+    setTimeout(()=>{const c=document.querySelector(`.game[data-gid="${last.gid}"]`);c&&c.classList.add('flash')},50)}
+}
+function renderInsights(G,all){
+  const ins=[],by=[...G].sort((a,b)=>avg(b.rs.map(r=>r.acc))-avg(a.rs.map(r=>r.acc)));
+  if(by[0])ins.push(['🌟',`<b>Strongest game:</b> ${by[0].name} (${avg(by[0].rs.map(r=>r.acc)).toFixed(0)}% accuracy).`]);
+  if(by.length>1)ins.push(['🌱',`<b>Needs the most practice:</b> ${by[by.length-1].name} (${avg(by[by.length-1].rs.map(r=>r.acc)).toFixed(0)}% accuracy).`]);
+  if(all.length)ins.push(['🏅',`<b>Best round:</b> ${Math.max(...all.map(r=>r.acc))}% accuracy.`]);
+  const up=G.filter(g=>g.pico&&g.rec>g.level);
+  if(role!=='parent'){
+    if(up.length)ins.push(['🤖',`<b>AI suggests a higher level for:</b> ${up.map(g=>g.name+' → Lv '+g.rec).join(', ')}.`]);
+    const quick=all.filter(r=>r.dur>0&&r.dur<=5&&r.acc===0).length;
+    if(quick)ins.push(['⚠️',`<b>${quick} very short round${quick>1?'s':''}</b> (≤ 5 s with 0% accuracy) — the child may have left or failed straight away. Worth checking the setup.`]);
+    const pend=all.filter(r=>r.status==='Pending').length;
+    if(pend)ins.push(['⏳',`<b>${pend} round${pend>1?'s are':' is'} waiting for the AI</b> — is the AI processor running?`]);
+  }else if(up.length)ins.push(['🚀',`<b>Great news!</b> Your child may be ready for a higher level in ${up.map(g=>g.name).join(', ')}. The doctor decides when to change it.`]);
+  $('insights').innerHTML=ins.map(i=>`<div class="insight glass"><span class="e">${i[0]}</span><div>${i[1]}</div></div>`).join('');
+}
+function renderControls(){
+  const m=model,dsec=$('docSec');
+  const today=dayKey(Date.now()),usedMin=m.all.filter(r=>dayKey(r.ts)===today).reduce((s,r)=>s+r.dur,0)/60,lim=m.limit;
+  const usage=lim?`<div class="insight glass" style="display:block"><div style="display:flex;justify-content:space-between;font-weight:800;gap:10px;flex-wrap:wrap"><span>⏰ Today's play time <small style="color:var(--muted);font-weight:700">(estimated from rounds)</small></span><span>${usedMin.toFixed(1)} / ${lim} min</span></div><div class="bar"><i id="usebar" class="${usedMin>=lim?'full':''}" data-w="${Math.min(100,usedMin/lim*100)}"></i></div></div>`:'';
+  if(role==='file'){dsec.innerHTML='';return}
+  if(role==='doctor'){
+    const sel0=$('selGame')?.value||PICO[0];
+    dsec.innerHTML=`<div class="sec"><h2>🛠️ Doctor controls</h2>${usage}<div class="panel glass">
+      <div class="row"><label>Game</label><select id="selGame">${PICO.map(id=>`<option value="${id}" ${id===sel0?'selected':''}>${pretty(id)}</option>`).join('')}</select></div>
+      <div class="row"><label>Level</label><div class="lv" id="lv">${Array.from({length:MAXLVL},(_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')}</div>
+        <span id="lvState" class="chip keep"></span></div>
+      <div class="row"><label></label><button class="btn ghost" onclick="clearManual()">🤖 Give control back to the AI</button></div>
+      <div class="row"><label>Daily play limit</label><input type="range" id="lim" min="5" max="240" step="5" value="${lim||30}" oninput="limOut.textContent=this.value+' min'"><b class="fred" id="limOut" style="font-size:20px">${lim||30} min</b></div>
+      <div class="row"><button class="btn teal" id="saveBtn" onclick="save()">💾 Save changes</button></div>
+      <p class="note">Level: 1 = easy, 3 = hard. The device reads the new level at the start of its next round. While a level is set by you, the AI won't change that game. The daily limit is read when the device starts.</p></div></div>`;
+    const sel=$('selGame');
+    const sync=()=>{const g=m.games.find(x=>x.id===sel.value);
+      document.querySelectorAll('#lv button').forEach(b=>b.classList.toggle('on',+b.dataset.n===g.level));
+      $('lvState').textContent=g.manual?'✋ Set by doctor':'🤖 AI level';$('lvState').className='chip '+(g.manual?'man':'keep')};
+    sel.onchange=sync;sync();
+    document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lv button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+  }else dsec.innerHTML=lim?`<div class="sec">${usage}<div class="insight glass"><span class="e">⏰</span><div><b>Daily play time set by the doctor:</b> ${lim} minutes.</div></div></div>`:'';
+  requestAnimationFrame(()=>setTimeout(()=>{const u=$('usebar');if(u)u.style.width=u.dataset.w+'%'},80));
+}
+function renderAI(G){
+  const P=G.filter(g=>g.pico),rs=P.flatMap(g=>g.rs).filter(r=>r.rec);
+  if(!rs.length){$('aiSec').innerHTML='';return}
+  const pct=n=>Math.round(n/rs.length*100);
+  const up=rs.filter(r=>r.rec>r.level).length,down=rs.filter(r=>r.rec<r.level).length,keep=rs.length-up-down;
+  const okS=rs.filter(r=>/succ/i.test(r.status)).length;
+  const trends=P.map(g=>{
+    const a=g.rs.map(r=>r.acc),n=Math.min(3,Math.floor(a.length/2));
+    if(a.length<4)return{g,txt:'Not enough rounds yet',ic:'⏳',cls:'pend'};
+    const d=avg(a.slice(-n))-avg(a.slice(0,n));
+    return d>=8?{g,ic:'📈',cls:'ok',txt:`Improving (+${d.toFixed(0)} pts)`}:d<=-8?{g,ic:'📉',cls:'lo',txt:`Dropping (${d.toFixed(0)} pts)`}:{g,ic:'➡️',cls:'hi',txt:'Steady'}});
+  const speed=[...P].map(g=>({g,rt:avg(g.rs.map(r=>r.rt))})).sort((a,b)=>a.rt-b.rt)[0];
+  const stable=[...P].map(g=>({g,v:avg(g.rs.map(r=>r.vari))})).sort((a,b)=>a.v-b.v)[0];
+  const methods=[...new Set(rs.map(r=>r.method).filter(Boolean))].map(m=>m.replace('DecisionTreeClassifier','Decision Tree').replace('decision_tree','Decision Tree'));
+  const parentCard=`<div class="insight glass"><span class="e">🤖</span><div><b>AI summary:</b> the AI reviewed ${rs.length} rounds${okS===rs.length?' and finished every analysis successfully':''}.
+    ${up?`It suggested a higher level in ${pct(up)}% of them.`:'It mostly suggested keeping the current level.'}</div></div>`;
+  const doc=role!=='parent'?`<div class="kpis">
+      <div class="kpi glass" style="--c:var(--teal)"><div class="e">▲</div><div class="v">${pct(up)}%</div><div class="l">AI suggested a higher level</div></div>
+      <div class="kpi glass" style="--c:var(--lav)"><div class="e">＝</div><div class="v">${pct(keep)}%</div><div class="l">AI suggested keeping the level</div></div>
+      <div class="kpi glass" style="--c:var(--pink)"><div class="e">▼</div><div class="v">${pct(down)}%</div><div class="l">AI suggested a lower level</div></div>
+      <div class="kpi glass" style="--c:var(--gold)"><div class="e">✅</div><div class="v">${pct(okS)}%</div><div class="l">AI analyses completed</div></div></div>
+    <div class="insight glass"><span class="e">🔎</span><div>${speed?`<b>Fastest reactions:</b> ${speed.g.name} (${speed.rt.toFixed(2)}s avg). `:''}${stable?`<b>Most consistent play:</b> ${stable.g.name} (variation ${stable.v.toFixed(2)}). `:''}${methods.length?`<b>Model:</b> ${methods.join(', ')}. `:''}
+      A 5 s response time usually means the child didn't press anything before the round ended.</div></div>`:'';
+  $('aiSec').innerHTML=`<h2>🤖 AI analysis</h2>${parentCard}${doc}
+    <div class="grid sm">${trends.map(t=>`<div class="glass" style="padding:16px 18px;animation:pop .6s both"><div class="fred" style="font-size:18px">${icon(t.g.id)} ${t.g.name}</div>
+      <div style="font-size:28px;margin:6px 0">${t.ic}</div><span class="tag ${t.cls}">${t.txt}</span>
+      <div class="note">AI suggests: Level ${t.g.rec||'—'} · Playing: Level ${t.g.level}</div></div>`).join('')}</div>`;
+}
+function renderHistory(){
+  const days={};model.all.forEach(r=>{(days[dayKey(r.ts)]=days[dayKey(r.ts)]||[]).push(r)});
+  const keys=Object.keys(days).sort();
+  if(!keys.length){$('histSec').innerHTML='';return}
+  $('histSec').innerHTML=`<h2>📅 Progress history</h2><div class="panel glass"><div class="hist">${keys.map(k=>{const a=avg(days[k].map(r=>r.acc));
+    return`<div><div class="fred" style="font-size:15px">${a.toFixed(0)}%</div><div class="col" style="height:${Math.max(6,a/100*110)}px"></div><small style="color:var(--muted);font-weight:700">${fmtDay(k)}</small></div>`}).join('')}</div>
+    <div class="rounds" style="max-height:none;margin-top:14px">${[...keys].reverse().map(k=>{const rs=days[k],a=avg(rs.map(r=>r.acc));
+      const names=[...new Set(rs.map(r=>pretty(r.gid)))];
+      return`<div class="round" style="grid-template-columns:120px 1fr auto"><b style="font-size:14px">${fmtDay(k,{weekday:'short',month:'short',day:'numeric'})}</b>
+      <span class="m">${rs.length} rounds · ${(rs.reduce((s,r)=>s+r.dur,0)/60).toFixed(1)} min · ${esc(names.join(', '))}</span><span class="tag ${tone(a)}">${a.toFixed(0)}% avg</span></div>`}).join('')}</div></div>`;
+}
+/* ===== charts ===== */
+const GCOL={pony_express:'#338ced',pac_man:'#e76624',snake:'#00a888',color_pattern:'#d28e05'};
+const gcol=id=>GCOL[String(id).toLowerCase()]||'#a9a3c4';
+const tipAttr=t=>`data-tip="${esc(t)}"`;
+function bars(title,note,items,max,fmt){
+  const top=max||Math.max(...items.map(i=>i.v),0)||1;
+  return`<div class="chart glass"><h3>${title}</h3><p class="note">${note}</p>${items.map(i=>`<div class="hbar" ${tipAttr(i.name+': '+fmt(i.v)+'\n'+i.n+' round'+(i.n>1?'s':''))}><span>${esc(i.name)}</span><span class="t"><i style="width:${Math.min(100,i.v/top*100)}%;background:${gcol(i.id)}"></i></span><b>${fmt(i.v)}</b></div>`).join('')}</div>`;
+}
+function lineChart(g,key,max,ticks,unit,step){
+  const W=340,H=170,L=34,R=10,T=10,B=26,rs=g.rs,n=rs.length;
+  const x=i=>n<2?(L+W-R)/2:L+i*(W-L-R)/(n-1), y=v=>T+(1-Math.min(max,Math.max(0,v))/max)*(H-T-B);
+  const d=rs.map((r,i)=>!i?`M${x(0)} ${y(r[key])}`:step?`H${x(i)} V${y(r[key])}`:`L${x(i)} ${y(r[key])}`).join(' ');
+  const day=r=>fmtDay(dayKey(r.ts));
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.name)}">
+    ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="rgba(255,255,255,.13)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}${unit}</text>`).join('')}
+    <path d="${d}" fill="none" stroke="${gcol(g.id)}" stroke-width="2" stroke-linejoin="round"/>
+    ${rs.map((r,i)=>`<g ${tipAttr(fmtT(r.ts)+'\nRound '+(i+1)+': '+(key==='level'?'Level '+r.level:r[key]+unit))}><circle cx="${x(i)}" cy="${y(r[key])}" r="${n>40?2.5:4}" fill="${gcol(g.id)}" stroke="#241454" stroke-width="${n>40?1:2}"/><circle cx="${x(i)}" cy="${y(r[key])}" r="10" fill="transparent"/></g>`).join('')}
+    ${n<2?`<text x="${x(0)}" y="${H-6}" text-anchor="middle">${day(rs[0])}</text>`:`<text x="${L}" y="${H-6}">${day(rs[0])}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${day(rs[n-1])}</text>`}
+  </svg>`;
+}
+function renderCharts(G){
+  const el=$('chartSec');
+  if(!G.length){el.innerHTML='<h2>📊 Charts</h2><div class="empty glass">The charts appear as soon as rounds are loaded.</div>';return}
+  const stat=f=>G.map(g=>({id:g.id,name:g.name,n:g.rs.length,v:f(g.rs)}));
+  const days={};G.forEach(g=>g.rs.forEach(r=>{if(r.ts)days[dayKey(r.ts)]=(days[dayKey(r.ts)]||0)+r.dur/60}));
+  const dk=Object.keys(days).sort(),dmax=Math.max(...Object.values(days),0)||1;
+  const small=(g,sub,svg)=>`<div class="chart glass"><h3>${icon(g.id)} ${esc(g.name)}</h3><p class="note">${sub}</p>${svg}</div>`;
+  el.innerHTML=`<h2>📊 Charts</h2><p class="hint">Hover or tap a bar or a point to see the exact value.</p>
+    <h3 class="sub-h">Compare games</h3><div class="grid">
+    ${bars('Average accuracy','Higher is better',stat(rs=>avg(rs.map(r=>r.acc))),100,v=>v.toFixed(0)+'%')}
+    ${bars('Average response time','Each game measures reaction differently',stat(rs=>avg(rs.map(r=>r.rt))),0,v=>v.toFixed(2)+'s')}
+    ${bars('Average missed per round','Game rules differ, so compare with care',stat(rs=>avg(rs.map(r=>r.missed))),0,v=>v.toFixed(1))}
+    ${bars('Rounds played','How often each game was played',stat(rs=>rs.length),0,v=>String(v))}</div>
+    <h3 class="sub-h">Accuracy over rounds</h3><div class="grid">${G.map(g=>small(g,`${g.rs.length} round${g.rs.length>1?'s':''} · oldest to newest`,lineChart(g,'acc',100,[0,50,100],'%'))).join('')}</div>
+    <h3 class="sub-h">Response time over rounds</h3><div class="grid">${G.map(g=>{const m=Math.max(5,Math.ceil(Math.max(...g.rs.map(r=>r.rt))));return small(g,'Seconds · lower is faster',lineChart(g,'rt',m,[0,m/2,m],'s'))}).join('')}</div>
+    ${G.some(g=>g.pico)?`<h3 class="sub-h">Level played in each round</h3><div class="grid">${G.filter(g=>g.pico).map(g=>small(g,'1 = easy, 3 = hard',lineChart(g,'level',3,[1,2,3],'',true))).join('')}</div>`:''}
+    ${dk.length?`<h3 class="sub-h">Play time per day</h3><div class="panel glass"><div class="hist">${dk.map(k=>`<div ${tipAttr(fmtDay(k)+': '+days[k].toFixed(1)+' min')}><div class="fred" style="font-size:15px">${days[k].toFixed(1)}m</div><div class="col" style="height:${Math.max(3,days[k]/dmax*110)}px;background:#338ced;border-radius:4px 4px 0 0"></div><small style="color:var(--muted);font-weight:700">${fmtDay(k)}</small></div>`).join('')}</div><p class="note">Rounds without a recorded duration count as 0.</p></div>`:''}`;
+}
+function showTip(e){
+  const t=e.target.closest&&e.target.closest('[data-tip]'),b=$('tip');
+  if(!t){b.style.display='none';return}
+  b.textContent=t.dataset.tip;b.style.display='block';
+  b.style.left=Math.max(8,Math.min(e.clientX+12,innerWidth-b.offsetWidth-8))+'px';
+  b.style.top=Math.max(8,e.clientY-b.offsetHeight-12)+'px';
+}
+addEventListener('pointermove',showTip);addEventListener('pointerdown',showTip);
+addEventListener('scroll',()=>$('tip').style.display='none',{passive:true});
+
+function gameCard(g,i){
+  const a=avg(g.rs.map(r=>r.acc)),rt=avg(g.rs.map(r=>r.rt)),ms=g.rs.reduce((s,x)=>s+x.missed,0);
+  const col=a>=70?'var(--teal)':a>=40?'var(--gold)':'var(--bad)';
+  const rows=[...g.rs].reverse().slice(0,role!=='parent'?40:4);
+  const chips=g.pico?[g.manual?`<span class="chip man">✋ Set by doctor</span>`:`<span class="chip keep">🤖 AI level</span>`,
+    g.rec>g.level?`<span class="chip up">▲ AI suggests Lv ${g.rec}</span>`:g.rec&&g.rec<g.level?`<span class="chip keep">▼ AI suggests Lv ${g.rec}</span>`:g.rec?`<span class="chip keep">＝ Keep level</span>`:''].join(''):'';
+  return`<div class="game glass" data-gid="${esc(g.id)}" style="animation-delay:${i*.07}s">
+    <div class="gh"><h3>${icon(g.id)} ${esc(g.name)}</h3>${g.pico?`<div class="lvl" title="Level ${g.level}">${Array.from({length:MAXLVL},(_,n)=>`<span class="${n<g.level?'on':''}">⭐</span>`).join('')}</div>`:''}</div>
+    ${role==='doctor'&&chips?`<div class="chips">${chips}</div>`:''}
+    <div class="stats"><div class="ring" style="--col:${col}" data-p="${a.toFixed(0)}"><div>0%</div></div>
+      <div class="mini"><div><b>${rt.toFixed(1)}s</b><small>Response</small></div><div><b>${ms}</b><small>Missed</small></div>
+      <div><b>${g.rs.length}</b><small>Rounds</small></div><div><b>${g.pico?'Lv '+g.level:'—'}</b><small>Level</small></div></div></div>
+    ${spark(g.rs.map(r=>r.acc),col)}
+    ${role==='doctor'&&MEASURE[g.id.toLowerCase()]?`<div class="metric">ⓘ Accuracy = ${MEASURE[g.id.toLowerCase()]}</div>`:''}
+    <div class="rounds">${rows.map(x=>{
+      const detail=role!=='parent'?`${fmtT(x.ts)} · ${x.rt}s · ${x.missed} missed · ${x.dur}s · var ${x.vari} · Lv ${x.level}`:`${fmtT(x.ts)} · ${x.rt}s reaction`;
+      const right=role!=='parent'?(x.rec?`<span class="tag ${x.rec>x.level?'ok':x.rec<x.level?'lo':'hi'}">AI → Lv ${x.rec}</span>`:`<span class="tag pend">${esc(x.status)}</span>`):`<span class="tag ${tone(x.acc)}">${x.acc>=70?'Great':x.acc>=40?'Good try':'Keep going'}</span>`;
+      return`<div class="round"><b>${x.acc}%</b><span class="m">${detail}</span>${right}</div>`}).join('')}</div></div>`;
+}
+function renderGames(G){
+  $('games').innerHTML=G.length?G.map(gameCard).join(''):'<div class="empty glass">No rounds yet — play a game and it will appear here instantly ✨</div>';
+  document.querySelectorAll('.ring').forEach(rg=>{const p=+rg.dataset.p;setTimeout(()=>{rg.style.setProperty('--p',p);rg.firstChild.textContent=p+'%'},120)});
+}
+function spark(v,col){
+  if(v.length<2)return'';
+  const w=300,h=64,pts=v.map((y,i)=>[i*(w/(v.length-1)),h-6-Math.min(100,y)/100*(h-12)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  return`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d} L${w} ${h} L0 ${h}Z" fill="${col}" opacity=".15"/>
+  <path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1500" stroke-dashoffset="1500"><animate attributeName="stroke-dashoffset" to="0" dur="1.5s" fill="freeze"/></path>
+  ${v.length<=40?pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff"/>`).join(''):''}</svg>`;
+}
+function countUp(el){const to=+el.dataset.n,s=el.dataset.s,t0=performance.now(),dec=String(to).includes('.')||/min|s$/.test(s)&&to%1;
+  (function f(t){const k=Math.min(1,(t-t0)/900),v=to*(1-Math.pow(1-k,3));el.textContent=(dec?v.toFixed(1):Math.round(v))+s;if(k<1)requestAnimationFrame(f)})(t0)}
+
+/* ===== doctor writes ===== */
+const fb=(path,method,body)=>dbReq(`${PATIENT}/${path}`,method,body);
+async function save(){
+  if(role!=='doctor')return;
+  const gid=$('selGame').value,lv=+(document.querySelector('#lv .on')?.dataset.n||0),lim=+$('lim').value,btn=$('saveBtn');
+  btn.disabled=true;
+  try{
+    if(lv){ // Manual_Level stops the AI from overriding; Current_Level is what the device actually reads
+      await fb(`Settings/Manual_Level/${gid}`,'PUT',lv);
+      await fb(`Current_Level/${gid}/Level`,'PUT',lv);
+    }
+    await fb('Settings/Daily_Limit_Minutes','PUT',lim);
+    toast(`✅ Saved · ${pretty(gid)} → Level ${lv} · ${lim} min/day`);stars();
+  }catch(e){toast('⚠️ Could not save ('+e.message+'). Check the Firebase rules.')}
+  btn.disabled=false;busy=false;load();
+}
+async function clearManual(){
+  if(role!=='doctor')return;
+  const gid=$('selGame').value;
+  try{await fb(`Settings/Manual_Level/${gid}`,'DELETE');toast(`🤖 ${pretty(gid)} is AI-controlled again`)}
+  catch(e){toast('⚠️ Could not update ('+e.message+')')}
+  busy=false;load();
+}
+function exportCSV(){
+  const head=['Round_ID','Game_ID','Session','Timestamp','Accuracy','Response_Time','Missed','Variation','Current_Level','Duration_s','AI_Recommended_Level','AI_Status'];
+  const lines=[head.join(',')].concat(model.all.map(r=>[r.id,r.gid,r.session,validT(r.ts)?new Date(r.ts).toISOString():'',r.acc,r.rt,r.missed,r.vari,r.level,r.dur,r.rec||'',r.status].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='neurospark_rounds.csv';a.click();
+}
+function toast(t){const x=$('toast');x.textContent=t;x.classList.add('show');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('show'),3800)}
+function stars(){for(let i=0;i<24;i++){const d=document.createElement('div');d.className='fall';d.textContent=['⭐','✨','💜','🌟','🪐'][i%5];d.style.left=Math.random()*100+'vw';d.style.animationDelay=Math.random()*.7+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}}
+
+</script>
+</body>
+</html>
